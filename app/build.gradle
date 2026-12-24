@@ -1,6 +1,7 @@
 plugins {
     id 'com.android.application'
 }
+// Store layout and notification polish
 android {
     namespace 'com.example.businesssimulator'
     compileSdk 35
