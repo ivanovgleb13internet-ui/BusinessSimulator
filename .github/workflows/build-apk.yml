@@ -2,6 +2,13 @@ name: Build Business Simulator 2.0
 
 on:
   workflow_dispatch:
+  push:
+    branches: [main]
+    paths:
+      - 'app/**'
+      - '*.gradle'
+      - 'gradle.properties'
+      - '.github/workflows/build-apk.yml'
 
 jobs:
   build:
@@ -18,13 +25,9 @@ jobs:
       - uses: android-actions/setup-android@v4
       - name: Install SDK
         run: sdkmanager "platforms;android-35" "build-tools;35.0.0"
-      - name: Extract project
-        run: |
-          mkdir -p project
-          unzip -q BusinessSimulator2.0-Project.zip -d project
       - name: Build APK
-        run: gradle -p project assembleDebug
+        run: gradle assembleDebug
       - uses: actions/upload-artifact@v4
         with:
           name: BusinessSimulator-2.0-APK
-          path: project/app/build/outputs/apk/debug/app-debug.apk
+          path: app/build/outputs/apk/debug/app-debug.apk
