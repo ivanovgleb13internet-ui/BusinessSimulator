@@ -26,8 +26,7 @@ jobs:
         run: sdkmanager "platforms;android-35" "build-tools;35.0.0"
 
       - name: Extract project
-        run: unzip BusinessSimulatorCloudBuild.zip -d project
-
+      BusinessSimulatorCloudBuild(1)torCloudBuild.zip -d project
       - name: Build APK
         run: gradle -p project assembleDebug
 
