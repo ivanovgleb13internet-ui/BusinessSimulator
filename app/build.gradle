@@ -9,7 +9,7 @@ android {
         applicationId 'com.example.businesssimulator'
         minSdk 23
         targetSdk 35
-        versionCode 21
-        versionName '6.0'
+        versionCode 22
+        versionName '6.1'
     }
 }
