@@ -176,6 +176,16 @@ header:before{content:'SUPERMARKET MANAGEMENT';display:block;color:#9be7d0;font-
 @keyframes moneyFloat{0%{opacity:0;translate:0 12px;scale:.75}15%{opacity:1;scale:1}100%{opacity:0;translate:0 -32px;scale:.92}}
 @keyframes scanFlash{0%{filter:brightness(2)}100%{filter:brightness(1)}}
 .checkout{transition:filter .2s}
+
+/* 6.3: smoother two-row queue and natural customer movement */
+.queue-lane{height:132px!important;bottom:158px!important;overflow:hidden!important;background:linear-gradient(180deg,#ffffff18,#ffffff08)!important}
+.queue-person{animation:queueWalkIn .7s cubic-bezier(.2,.72,.25,1) both!important;animation-delay:calc(var(--queue-index,0)*35ms)!important}
+.queue-person .person-leg{animation:queueStep .38s ease-in-out infinite alternate!important}
+.queue-person .person-arm{animation:queueArm .38s ease-in-out infinite alternate!important}
+.queue-person .person-arm.right{animation-delay:.19s!important}
+@keyframes queueWalkIn{from{transform:translate(48px,5px) scale(.78);opacity:0}to{transform:translate(0,0) scale(.78);opacity:1}}
+@keyframes queueStep{from{transform:rotate(-13deg)}to{transform:rotate(13deg)}}
+@keyframes queueArm{from{transform:rotate(-8deg)}to{transform:rotate(12deg)}}
 </style></head><body>
 <header><h1>Business Simulator</h1><p>Развивай магазин, открывай кассы и строй свой супермаркет · версия 6.1</p></header>
 <div id="toast" role="status" aria-live="polite">Склад заполнен!</div>
@@ -234,7 +244,7 @@ function renderShop(){
  const checkoutZone=$('checkoutZone');checkoutZone.innerHTML='';
  s.tills.slice(0,MAX_TILLS).forEach((t,i)=>{const c=document.createElement('div');c.className='checkout';c.title='Касса '+(i+1);if(t.staffed){const p=document.createElement('div');p.className='person seller';p.innerHTML=personMarkup();c.appendChild(p)}const counter=document.createElement('div');counter.className='counter-front';counter.innerHTML='<span class="counter-screen"></span><span class="counter-belt"></span>';c.appendChild(counter);if(t.saleAt&&Date.now()-t.saleAt<1250){c.classList.add('sale-active');const pop=document.createElement('div');pop.className='sale-pop';pop.textContent='+24 ₽';c.appendChild(pop)}checkoutZone.appendChild(c)});
  const shop=$('shop');shop.style.width=(360+Math.min(5,Math.max(0,s.shop-1))*112)+'px';shop.style.height=(420+Math.min(5,Math.max(0,s.shop-1))*38)+'px';shop.classList.remove('level-2','level-3','level-4','location-center','location-mall');if(s.shop>=2)shop.classList.add('level-'+Math.min(4,s.shop));if(s.location==='center')shop.classList.add('location-center');if(s.location==='mall')shop.classList.add('location-mall');
- const lane=$('queueLane');lane.innerHTML='';const visible=buyers.slice(0,15);visible.forEach((b,i)=>{const p=document.createElement('div');p.className='person queue-person '+b.look;p.style.left=(8+(i%5)*58)+'px';p.style.bottom=(Math.floor(i/5)*56)+'px';p.innerHTML=personMarkup();lane.appendChild(p)});
+ const lane=$('queueLane');lane.innerHTML='';const visible=buyers.slice(0,16);visible.forEach((b,i)=>{const p=document.createElement('div');p.className='person queue-person '+b.look;const row=Math.floor(i/8),slot=i%8;p.style.left=(row===0?8+slot*38:8+(7-slot)*38)+'px';p.style.bottom=(row*48)+'px';p.style.setProperty('--queue-index',i);p.innerHTML=personMarkup();lane.appendChild(p)});
 }
 function renderDailyTasks(){ensureDaily();$('dailyDate').textContent='НОВЫЕ ЗАДАНИЯ: '+s.daily.date;const host=$('dailyTasks');host.innerHTML='';dailyDefinitions.forEach(task=>{const progress=Math.min(task.target,Number(s.daily[task.id])||0),done=progress>=task.target,claimed=!!s.daily.claimed[task.id];const card=document.createElement('div');card.className='daily-task';const top=document.createElement('div');top.className='daily-task-top';const title=document.createElement('span');title.className='daily-task-title';title.textContent=task.title;const reward=document.createElement('span');reward.className='daily-task-reward';reward.textContent='+'+task.reward+' ₽';top.append(title,reward);const bar=document.createElement('div');bar.className='daily-task-progress';const fill=document.createElement('span');fill.style.width=(progress/task.target*100)+'%';bar.appendChild(fill);const foot=document.createElement('div');foot.className='daily-task-foot';const count=document.createElement('span');count.textContent=progress.toLocaleString('ru-RU')+' / '+task.target.toLocaleString('ru-RU');const button=document.createElement('button');button.className=claimed?'dark':done?'green':'dark';button.disabled=!done||claimed;button.textContent=claimed?'Получено':done?'Забрать награду':'В процессе';button.addEventListener('click',()=>claimDaily(task.id));foot.append(count,button);card.append(top,bar,foot);host.appendChild(card)})}
 function claimDaily(id){ensureDaily();const task=dailyDefinitions.find(t=>t.id===id);if(!task||s.daily.claimed[id]||(Number(s.daily[id])||0)<task.target)return;s.daily.claimed[id]=true;s.money+=task.reward;msg('Ежедневное задание выполнено! Получено ₽'+task.reward+'.');save()}
